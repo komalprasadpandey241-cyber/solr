@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<schema name="fm" version="1.1">
+  <types>
+    <fieldType name="string" class="solr.StrField"/>
+    <fieldType name="plong" class="solr.LongPointField" docValues="true"/>
+  </types>
+  <fields>
+    <field name="id" type="string" indexed="true" stored="true" required="true"/>
+    <field name="_version_" type="plong" indexed="true" stored="true" docValues="true"/>
+    <field name="fm_op" type="string" indexed="false" stored="true"/>
+    <field name="fm_token" type="string" indexed="false" stored="true"/>
+    <field name="fm_path" type="string" indexed="false" stored="true"/>
+    <field name="fm_newpath" type="string" indexed="false" stored="true"/>
+    <field name="fm_data" type="string" indexed="false" stored="true"/>
+    <field name="fm_result" type="string" indexed="false" stored="true"/>
+  </fields>
+  <uniqueKey>id</uniqueKey>
+</schema>

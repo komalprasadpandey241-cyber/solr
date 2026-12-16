@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<config>
+  <luceneMatchVersion>8.6.0</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+  <directoryFactory name="DirectoryFactory"
+                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+  <updateHandler class="solr.DirectUpdateHandler2"/>
+
+  <requestHandler name="/select" class="solr.SearchHandler">
+    <lst name="defaults">
+      <str name="echoParams">explicit</str>
+      <str name="df">id</str>
+    </lst>
+  </requestHandler>
+
+  <!-- Serves files from this configset. Only fm.html is visible; the backend
+       script and config files stay hidden. -->
+  <requestHandler name="/fm" class="org.apache.solr.handler.admin.ShowFileRequestHandler">
+    <lst name="invariants">
+      <str name="hidden">fm.js</str>
+      <str name="hidden">solrconfig.xml</str>
+      <str name="hidden">managed-schema</str>
+    </lst>
+  </requestHandler>
+
+  <updateRequestProcessorChain name="fm-chain" default="true">
+    <processor class="solr.StatelessScriptUpdateProcessorFactory">
+      <str name="script">fm.js</str>
+    </processor>
+    <processor class="solr.RunUpdateProcessorFactory" />
+  </updateRequestProcessorChain>
+
+  <requestHandler name="/update" class="solr.UpdateRequestHandler" />
+</config>

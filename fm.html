@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Manager</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  button, input, textarea { font: inherit; }
+  .hidden { display: none !important; }
+  a { color: #7dd3fc; }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, .82);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 390px;
+    background: #111c33;
+    border: 1px solid #243250;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+  }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .sub { color: #93a4c3; font-size: 12px; }
+  label { display: block; margin: 20px 0 6px; color: #b7c4dd; font-size: 13px; }
+  input[type=text], input[type=password], textarea {
+    width: 100%;
+    background: #0b1325;
+    color: #e2e8f0;
+    border: 1px solid #2a3a5c;
+    border-radius: 8px;
+    padding: 10px 12px;
+    outline: none;
+  }
+  input[type=text]:focus, input[type=password]:focus, textarea:focus {
+    border-color: #4f8cff;
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, .15);
+  }
+  button {
+    background: #1c2a44;
+    color: #e2e8f0;
+    border: 1px solid #2f4166;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  button:hover { background: #263756; }
+  button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  button.primary:hover { background: #1d4ed8; }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .login-card button { width: 100%; margin-top: 16px; padding: 10px 12px; }
+  .err { color: #fca5a5; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 22px;
+    background: #0b1325;
+    border-bottom: 1px solid #1e2c49;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .logo { font-size: 28px; color: #60a5fa; line-height: 1; }
+  .title { font-size: 18px; font-weight: 700; }
+  .pathbar { display: flex; gap: 8px; padding: 14px 22px 6px; align-items: center; }
+  .pathbar input {
+    flex: 1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  .crumbs { padding: 0 24px 10px; font-size: 13px; color: #93a4c3; }
+  .crumbs a { color: #7dd3fc; text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .crumbs .sep { color: #526581; }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 0 22px 12px;
+    flex-wrap: wrap;
+  }
+  .toolbar .spacer { flex: 1; }
+  .quick { font-size: 12px; color: #7f91b0; }
+  .quick a { color: #7dd3fc; margin-left: 4px; text-decoration: none; }
+  .quick a:hover { text-decoration: underline; }
+  .status { margin: 0 22px 10px; min-height: 20px; font-size: 13px; }
+  .status.ok { color: #86efac; }
+  .status.error { color: #fca5a5; }
+  .table-wrap {
+    margin: 0 22px 24px;
+    background: #0b1325;
+    border: 1px solid #1e2c49;
+    border-radius: 12px;
+    overflow: auto;
+    max-height: calc(100vh - 250px);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    color: #8ea3c7;
+    font-weight: 600;
+    background: #111c33;
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid #1e2c49;
+  }
+  td { padding: 8px 12px; border-bottom: 1px solid #16223a; vertical-align: middle; }
+  tr:hover td { background: #111c33; }
+  .name-cell { display: flex; align-items: center; gap: 8px; min-width: 220px; }
+  .icon { font-size: 16px; width: 20px; text-align: center; }
+  .name-link { color: #e2e8f0; text-decoration: none; cursor: pointer; }
+  .name-link:hover { color: #7dd3fc; text-decoration: underline; }
+  .link-badge { color: #c084fc; font-size: 11px; }
+  .actions { white-space: nowrap; display: flex; gap: 6px; }
+  .actions button { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+  .actions .danger { color: #fca5a5; border-color: #5b2330; }
+  .actions .danger:hover { background: #3a1820; }
+  .muted { color: #6f82a6; }
+  .modal-card {
+    width: min(1000px, 96vw);
+    height: min(85vh, 900px);
+    display: flex;
+    flex-direction: column;
+    background: #0f1a30;
+    border: 1px solid #263657;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .modal-title { font-weight: 700; font-size: 16px; word-break: break-all; }
+  #editor {
+    flex: 1;
+    resize: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  @media (max-width: 760px) {
+    .quick { display: none; }
+    .table-wrap { margin: 0 10px 12px; }
+    .pathbar, .toolbar { padding-left: 10px; padding-right: 10px; }
+    .crumbs { padding-left: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login" class="overlay">
+  <div class="login-card">
+    <h1>File Manager</h1>
+    <div class="sub">Solr-hosted file browser</div>
+    <label for="tokenInput">Access token</label>
+    <input id="tokenInput" type="password" autocomplete="off" placeholder="Enter token">
+    <button id="loginBtn" class="primary">Connect</button>
+    <div id="loginErr" class="err"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="brand">
+      <div class="logo">▤</div>
+      <div>
+        <div class="title">File Manager</div>
+        <div id="hostInfo" class="sub"></div>
+      </div>
+    </div>
+    <div>
+      <button id="logoutBtn" class="ghost">Logout</button>
+    </div>
+  </header>
+
+  <div class="pathbar">
+    <button id="upBtn" title="Up one directory">↑</button>
+    <input id="pathInput" type="text" spellcheck="false" placeholder="/">
+    <button id="goBtn">Go</button>
+    <button id="refreshBtn" title="Refresh">⟳</button>
+  </div>
+
+  <div id="crumbs" class="crumbs"></div>
+
+  <div class="toolbar">
+    <button id="newFileBtn">＋ File</button>
+    <button id="newDirBtn">＋ Folder</button>
+    <button id="uploadBtn">⇧ Upload</button>
+    <input id="fileInput" type="file" multiple class="hidden">
+    <span class="spacer"></span>
+    <span class="quick">Quick:
+      <a href="#" data-path="/">/</a>
+      <a href="#" data-path="/var/solr">/var/solr</a>
+      <a href="#" data-path="/tmp">/tmp</a>
+      <a href="#" data-path="/opt/solr">/opt/solr</a>
+    </span>
+  </div>
+
+  <div id="status" class="status"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Size</th>
+          <th>Modified</th>
+          <th>Perm</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="files"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="modal" class="overlay hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div id="modalTitle" class="modal-title">File</div>
+        <div id="modalSub" class="sub"></div>
+      </div>
+      <button id="modalCloseX" class="ghost" title="Close">✕</button>
+    </div>
+    <textarea id="editor" spellcheck="false"></textarea>
+    <div class="modal-actions">
+      <button id="saveBtn" class="primary">Save</button>
+      <button id="downloadBtn">Download</button>
+      <button id="modalCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="fm?file=fmapp.js&amp;contentType=application%2Fjavascript"></script>
+</body>
+</html>

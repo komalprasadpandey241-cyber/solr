@@ -1,0 +1,21 @@
+# Video / large media
+poc_video/
+*.mp4
+*.mov
+*.mkv
+*.webm
+
+# Archives / artifacts
+*.zip
+*.log
+
+# Secrets
+.env
+*.key
+*.pem
+id_rsa*
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
