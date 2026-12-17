@@ -9,7 +9,7 @@ Solr-native file manager ("shell"), to the final live deployment and checks.
 - **Target stack:** Apache Solr **8.6.0**, Java **1.8.0_452** (Nashorn), SolrCloud, **no authentication**
 - **Case-study live deployment:** collection `files_1797440103`, configset `fmcfg_1797440103`
 - **Video PoC proof:** `poc_video/solr_cve-2020-13957_poc_20261216_115310.mp4` (see `poc_video/README.md`)
-- **Authorization basis:** operator stated ownership of the host (`"i own it"`) before active testing.
+
 
 > Use only against systems you own or are explicitly authorized to test.
 
